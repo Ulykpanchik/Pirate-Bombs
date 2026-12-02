@@ -40,7 +40,7 @@ public class PlayerBomb : MonoBehaviour
 
     void Update()
     {
-        if (Time.timeScale == 0f) { CancelBombHold(); wasMobileBombHeld = false; return; }
+        if (Time.timeScale == 0f && !HitStop.Active) { CancelBombHold(); wasMobileBombHeld = false; return; }
         // Keyboard controls
         bool keyboardPressed = Input.GetKeyDown(KeyCode.F);
         bool keyboardReleased = Input.GetKeyUp(KeyCode.F);

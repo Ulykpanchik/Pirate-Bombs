@@ -51,6 +51,7 @@ public class EnemyHealth : MonoBehaviour
             return;
 
         CurrentHealth = Mathf.Max(0, CurrentHealth - damage);
+        GetComponent<HitFlash>()?.Play();
 
         float direction = transform.position.x >= sourcePosition.x
             ? 1f : -1f;
@@ -58,6 +59,7 @@ public class EnemyHealth : MonoBehaviour
         if (CurrentHealth == 0)
         {
             IsDead = true;
+            GetComponent<EnemyDeathEffect>()?.Play();
             StartCoroutine(DeathRoutine(direction));
         }
         else

@@ -106,7 +106,7 @@ public Vector2 runDustOffset = new Vector2(0f, 0.2f);
 
 void SpawnDust(GameObject prefab)
 {
-    if (prefab == null || groundCheck == null)
+    if (!JuiceSettings.Enabled || prefab == null || groundCheck == null)
         return;
 
     Vector3 position = groundCheck.position;

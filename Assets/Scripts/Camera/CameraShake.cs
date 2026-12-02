@@ -18,8 +18,12 @@ public class CameraShake : MonoBehaviour
         Instance = this;
     }
 
+    void OnEnable() { JuiceSettings.Changed += SettingsChanged; }
+    void SettingsChanged() { if(!JuiceSettings.Enabled) { if(shakeRoutine!=null) StopCoroutine(shakeRoutine); shakeRoutine=null; RemoveOffset(); } }
+
     public void Shake()
     {
+        if (!JuiceSettings.Enabled) return;
         if (shakeRoutine != null)
         {
             StopCoroutine(shakeRoutine);
@@ -45,7 +49,7 @@ public class CameraShake : MonoBehaviour
 
             transform.localPosition += currentOffset;
 
-            elapsed += Time.deltaTime;
+            elapsed += Time.unscaledDeltaTime;
             yield return null;
         }
 
@@ -61,6 +65,9 @@ public class CameraShake : MonoBehaviour
 
     void OnDisable()
     {
+        JuiceSettings.Changed -= SettingsChanged;
+        if(shakeRoutine!=null) StopCoroutine(shakeRoutine);
+        shakeRoutine=null;
         RemoveOffset();
     }
 }

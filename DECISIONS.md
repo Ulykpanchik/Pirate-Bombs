@@ -47,3 +47,10 @@ Two pre-existing player animation calls were corrected to the actual controller 
 - Student review pending: confirm the sound choices and phone listening/device results personally; these lines are an AI-prepared draft, not claims that the student tested or changed the game.
 
 Layout correction during verification: the taller two-slider menu overflowed a short Editor Game view. A small MenuPanelFitter now scales menu/credits/confirmation panels inside the existing safe area, without changing gameplay controls or the CanvasScaler. Student review pending.
+
+## Assignment 13 — 2026-12-01
+- 2026-12-01: Implemented the requested juice pass in SampleScene's existing three-round architecture, as confirmed by the user; no new boss scene or level system was created.
+- 2026-12-01: Preserved explosion, running, jumping and landing sprite effects plus the existing shake, audio, controls and progression; added enemy-death particles as the fifth distinct event and deliberately excluded pickup, victory and extra hit particles.
+- 2026-12-01: The checkout had no custom flash graph or enemy-death effect, so added a URP Sprite Lit HitFlash graph, shared material/property-block flash and a bounded twelve-particle death burst.
+- 2026-12-01: Integrated juiceDisabled into the existing version-2 JSON data as an optional field (older saves default ON); hit-stop cancellation belongs to existing pause/result/reload paths to avoid stale time restoration.
+- 2026-12-01: The first headless run did not complete Play mode checks; continued verification in the regular Unity Editor. Device FPS and iPhone Profiler evidence remain physical-device tasks rather than invented results.

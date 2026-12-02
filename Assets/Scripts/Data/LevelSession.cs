@@ -34,7 +34,8 @@ public sealed class LevelSession : MonoBehaviour
         Instance = this;
         string savePath = Path.Combine(Application.persistentDataPath, "progress.json");
 #if UNITY_EDITOR
-        if (UnityEditor.SessionState.GetBool("Assignment12.Tests", false)) savePath = Path.GetFullPath("Library/Assignment12Tests/play-progress.json");
+        if (UnityEditor.SessionState.GetBool("Assignment13.Tests", false) || UnityEditor.SessionState.GetBool("Assignment13.Visual", false)) savePath = Path.GetFullPath("Library/Assignment13Tests/play-progress.json");
+        else if (UnityEditor.SessionState.GetBool("Assignment12.Tests", false)) savePath = Path.GetFullPath("Library/Assignment12Tests/play-progress.json");
         else if (UnityEditor.SessionState.GetBool("Assignment11.Tests", false)) savePath = Path.GetFullPath("Library/Assignment11Tests/play-progress.json");
         else if (UnityEditor.SessionState.GetBool("Assignment11.Demo", false)) savePath = Path.GetFullPath("Library/Assignment11Recording/demo-progress.json");
         else if (!string.IsNullOrEmpty(TestSavePath)) savePath = TestSavePath;
@@ -88,6 +89,7 @@ public sealed class LevelSession : MonoBehaviour
 
     public void SetPaused(bool pause)
     {
+        HitStop.Cancel();
         Paused = pause;
         if (pause) {
             var bomb = FindFirstObjectByType<PlayerBomb>();
@@ -104,6 +106,7 @@ public sealed class LevelSession : MonoBehaviour
     public void LoadLevel(int level)
     {
         if (level < 1 || level > Store.Data.highestUnlockedLevel || level > levels.Length) return;
+        HitStop.Cancel();
         GameStarted=true; InMainMenu=false;
         MusicManager.Instance?.SetMenu(false);
         AudioManager.Instance?.SetPaused(false);
@@ -123,5 +126,5 @@ public sealed class LevelSession : MonoBehaviour
     void OnApplicationPause(bool paused) { if (paused && Store != null) SetPaused(true); }
     void OnApplicationFocus(bool focus) { if (!focus && Store != null && ui != null) SetPaused(true); }
     void OnApplicationQuit() { if (Store != null) Store.Save("quit"); }
-    void OnDestroy() { Time.timeScale = 1f; if (Instance == this) Instance = null; }
+    void OnDestroy() { HitStop.Cancel(); Time.timeScale = 1f; if (Instance == this) Instance = null; }
 }

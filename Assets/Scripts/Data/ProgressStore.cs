@@ -6,6 +6,7 @@ using UnityEngine;
 public sealed class ProgressData
 {
     public int version;
+    public bool juiceDisabled; // Optional v2 field: older saves default to effects ON.
     public string format;
     public int highestUnlockedLevel;
     public int currentLevel;

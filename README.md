@@ -57,3 +57,29 @@ Use Pirate Bombs > Assignment 12 > Run Verification in Edit mode. It uses Librar
 Build with Pirate Bombs > Assignment 12 > Build Android APK. Output: Builds/Android/PirateBombs-Assignment12.apk. Consult the final report for the actual build outcome and device limitations.
 
 See SOUND_SYSTEM_GUIDE.md for setup, replacement instructions, a script map and presentation notes. No final implementation commit or push is performed automatically.
+
+## Assignment 13 — Juice Pass
+
+The existing three rounds still share SampleScene and their LevelData assets. No separate level or boss scene was added.
+
+Five distinct gameplay events now have effects: bomb explosion, running, jumping, landing, and enemy death. The first four keep their original animated sprite effects; enemy death adds a small 12-particle burst. Player and enemy damage use a new functional Sprite Lit Hit Flash Shader Graph. The original animations, textures and 2D lighting remain in use.
+
+The existing Settings menu now has **Juice Effects**, enabled by default and saved in the existing JSON store. OFF hides current cosmetic renderers and prevents new effects, shake, flash, post-processing and hit stop. Gameplay, damage, audio and progression continue. ON restores the effects. The real FPS counter stays visible in both modes.
+
+A Global Volume adds subtle Bloom, Color Adjustments and Vignette. Successful bomb damage triggers a non-stacking 0.05-second hit stop. Real-time restoration and explicit pause/result/reload cancellation prevent stale hit-stop timers from resuming a paused game. The FPS counter uses smoothed unscaled frame durations, including while paused; Editor FPS is not proof of mobile performance.
+
+**Intentionally excluded:** pickup, victory and additional hit particles. Damage uses white shader flash only. These omitted categories should not be claimed for the assignment; five other distinct gameplay effect events are present. See SCRIPT_MAP.md for exact components and Inspector references.
+
+### Testing and Before/After recording
+
+Use Pirate Bombs > Assignment 13 > Run Verification in Edit mode for isolated checks; reports are written to Library/Assignment13Tests. Existing Assignment 11 and Assignment 12 verification commands remain available. See ASSIGNMENT13_TEST_RESULTS.md for actual results and limits.
+
+For a short comparison, start round 1, open Pause/Menu and turn Juice Effects OFF. Resume, run, jump, land and hit an enemy with a bomb. Show the FPS counter. Repeat with Juice Effects ON in the same round and show enemy death. Demonstrate pause/resume and restart. Repeat a brief play check in rounds 2 and 3 using normal unlock progression. Keep UI, enemy attacks, sound and controls visible/audible in both recordings. Do not reset your progress just to record the comparison.
+
+### iPhone and Profiler evidence
+
+On a Mac with Unity 6000.6.3f1 and iOS Build Support, open this project, select iOS in File > Build Profiles, and include SampleScene. Run Pirate Bombs > Assignment 13 > Prepare Development Profiling. Confirm Development Build and Autoconnect Profiler are ON; keep Deep Profiling OFF. Build an Xcode project, open it in Xcode, choose your signing team and connected iPhone, then build/run. This Windows machine cannot locally run Xcode. [Unity iOS setup](https://docs.unity.com/en-us/engine/6000.0/manual/platform-specific/iphone/getting-started/ios-environment-setup).
+
+Put the iPhone and profiling computer on the same local network. Open Window > Analysis > Profiler and select the iPhone Player in Target Selection, rather than Editor. Start recording, play a round with Juice Effects ON, and trigger several bomb hits. Stop recording just after an explosion. Select that frame in CPU Usage > Timeline; include the selected target, frame time and timeline in the screenshot. Also save the Profiler capture. Compare with OFF using the same situation. [Unity target-device profiling](https://docs.unity.com/en-us/engine/6000.0/manual/analysis/profiler/profiling-applications/profiling-target-device), [Build Profile settings](https://docs.unity.com/en-us/engine/6000.0/manual/analysis/profiler/profiling-applications/build-settings-reference).
+
+For FPS evidence, take an actual iPhone screenshot during active gameplay with the FPS counter readable, and record the device model and test conditions. Check sustained play across all three rounds; at least 30 FPS is the target, not an asserted result. A phone-recorded gameplay video may replace an APK under the assignment, but filming Editor gameplay does not establish physical-device performance. Submit the required Before/After video, presentation, actual FPS/Profiler evidence, repository link and documentation to Canvas. No device measurements or screenshots are fabricated.

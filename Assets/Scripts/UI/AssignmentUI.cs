@@ -4,12 +4,14 @@ using UnityEngine.UI;
 public sealed class AssignmentUI : MonoBehaviour
 {
     public LevelSession session;
+    int displayedRound=-1, displayedEnemies=-1;
     public Text hud, progress, resultText, saveStatus;
     public GameObject menuPanel, confirmationPanel, resultPanel;
     public Button pauseButton, resumeButton, resetButton, confirmButton, cancelButton, retryButton, nextButton, resultMenuButton;
     public Button[] levelButtons;
     public Slider volume; // Music slider; field retained for existing tooling.
     public Slider sfxVolume;
+    public Toggle juiceToggle;
     public Button homeButton;
     public Text menuTitle;
     public Button creditsButton, closeCreditsButton;
@@ -17,6 +19,7 @@ public sealed class AssignmentUI : MonoBehaviour
 
     void Awake()
     {
+        if(juiceToggle != null) juiceToggle.onValueChanged.AddListener(JuiceSettings.SetEnabled);
         pauseButton.onClick.AddListener(() => session.SetPaused(true));
         resumeButton.onClick.AddListener(() => { if(session.InMainMenu) session.StartGame(); else session.SetPaused(false); });
         resetButton.onClick.AddListener(() => confirmationPanel.SetActive(true));
@@ -44,13 +47,17 @@ public sealed class AssignmentUI : MonoBehaviour
     public void RefreshHUD()
     {
         var d = LevelSession.ActiveData;
-        hud.text = "Level " + d.levelNumber + " - " + d.displayName + "\nEnemies left: " + session.RemainingEnemies;
+        int remaining=session.RemainingEnemies;
+        if(displayedRound==d.levelNumber && displayedEnemies==remaining) return;
+        displayedRound=d.levelNumber; displayedEnemies=remaining;
+        hud.text = "Level " + d.levelNumber + " - " + d.displayName + "\nEnemies left: " + remaining;
     }
 
     public void Refresh()
     {
         if (LevelSession.Store == null) return;
         var d = LevelSession.Store.Data;
+        if(juiceToggle != null) juiceToggle.SetIsOnWithoutNotify(!d.juiceDisabled);
         volume.SetValueWithoutNotify(d.musicVolume);
         if(sfxVolume != null) sfxVolume.SetValueWithoutNotify(d.sfxVolume);
         progress.text = "Unlocked: " + d.highestUnlockedLevel + "/3    Completed: " +
@@ -81,6 +88,7 @@ public sealed class AssignmentUI : MonoBehaviour
 
     public void ShowResult(bool won)
     {
+        HitStop.Cancel();
         resultPanel.SetActive(true);
         resultText.text = won ? (LevelSession.ActiveData.levelNumber == 3 ? "All three levels complete!" : "Level complete!") : "Defeated - try again";
         nextButton.gameObject.SetActive(won && LevelSession.ActiveData.levelNumber < 3);

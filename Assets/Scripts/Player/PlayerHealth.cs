@@ -66,6 +66,7 @@ public class PlayerHealth : MonoBehaviour
             return;
 
         CurrentHealth = Mathf.Max(0, CurrentHealth - damage);
+        GetComponent<HitFlash>()?.Play();
         onHealthChanged?.Invoke(CurrentHealth);
 
         if (CurrentHealth == 0)
