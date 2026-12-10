@@ -198,7 +198,7 @@ public void Extinguish()
         // Spawn explosion animation
         if (JuiceSettings.Enabled && explosionPrefab != null)
         {
-            Instantiate(
+            EffectPool.Spawn(
                 explosionPrefab,
                 transform.position + (Vector3)explosionOffset,
                 Quaternion.identity

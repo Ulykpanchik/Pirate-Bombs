@@ -127,7 +127,7 @@ void SpawnDust(GameObject prefab)
     }
 
     // Spawn dust
-    GameObject dust = Instantiate(
+    GameObject dust = EffectPool.Spawn(
         prefab,
         position,
         Quaternion.identity
@@ -153,14 +153,15 @@ System.Collections.IEnumerator DestroyAfterAnimation(GameObject dust)
 
     if (dustAnimator == null)
     {
-        Destroy(dust, 0.5f);
+        yield return new WaitForSeconds(0.5f);
+        EffectPool.Release(dust);
         yield break;
     }
 
     // Wait for Animator to start its animation
     yield return null;
 
-    while (dust != null)
+    while (dust != null && dust.activeSelf)
     {
         AnimatorStateInfo state =
             dustAnimator.GetCurrentAnimatorStateInfo(0);
@@ -168,7 +169,7 @@ System.Collections.IEnumerator DestroyAfterAnimation(GameObject dust)
         if (!dustAnimator.IsInTransition(0) &&
             state.normalizedTime >= 1f)
         {
-            Destroy(dust);
+            EffectPool.Release(dust);
             yield break;
         }
 
