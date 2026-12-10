@@ -136,3 +136,9 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Release signing keys: never commit
+*.keystore
+*.jks
+*.keystore.meta
+*.jks.meta

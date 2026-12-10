@@ -44,6 +44,17 @@ public class PlayerHealth : MonoBehaviour
         onHealthChanged?.Invoke(CurrentHealth);
     }
 
+    /// <summary>Restores health (rewarded ad bonus). Returns false when dead or already full.</summary>
+    public bool Heal(int amount)
+    {
+        if (IsDead || amount <= 0 || CurrentHealth >= maxHealth)
+            return false;
+
+        CurrentHealth = Mathf.Min(maxHealth, CurrentHealth + amount);
+        onHealthChanged?.Invoke(CurrentHealth);
+        return true;
+    }
+
     public void TakeDamage(int damage)
     {
         // Default: knock away from facing direction

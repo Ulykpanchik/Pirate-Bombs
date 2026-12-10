@@ -16,6 +16,7 @@ public class HeartSpriteAnimator : MonoBehaviour
     private Image heartImage;
     private Coroutine animationRoutine;
     private bool isDisappearing;
+    public bool IsGone => isDisappearing;
 
     void Awake()
     {
