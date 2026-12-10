@@ -65,6 +65,36 @@ public static class Assignment14Setup
             try { RenderCamera(folder + "/" + command.Substring(7) + ".png", Screen.width, Screen.height, Camera.main.transform.position, Camera.main.orthographicSize); }
             finally { canvas.renderMode = mode; canvas.worldCamera = cam; canvas.planeDistance = dist; }
         }
+        else if (command == "win") { foreach (var e in Object.FindObjectsByType<EnemyHealth>()) e.TakeDamage(999, e.transform.position); }
+        else if (command == "raycast")
+        {
+            // Which UI object is really on top at the centre of each visible button?
+            Canvas.ForceUpdateCanvases(); // frames may not tick while the Editor is unfocused
+            var sb = new StringBuilder();
+            var es = UnityEngine.EventSystems.EventSystem.current;
+            sb.AppendLine("eventSystem=" + (es ? es.name + " module=" + (es.currentInputModule ? es.currentInputModule.GetType().Name : "none") + " enabled=" + es.enabled : "NONE"));
+            foreach (var b in Object.FindObjectsByType<Button>())
+            {
+                if (!b.gameObject.activeInHierarchy || b.GetComponent<MobileButton>()) continue;
+                var canvas = b.GetComponentInParent<Canvas>().rootCanvas;
+                Vector2 screen = RectTransformUtility.WorldToScreenPoint(canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera, b.transform.position);
+                var hits = new List<UnityEngine.EventSystems.RaycastResult>();
+                if (es) es.RaycastAll(new UnityEngine.EventSystems.PointerEventData(es) { position = screen }, hits);
+                sb.AppendLine(b.name + " interactable=" + b.IsInteractable() + " at " + screen + " top=" + string.Join(" > ", hits.Take(3).Select(h => h.gameObject.name)));
+            }
+            File.WriteAllText(folder + "/raycast.txt", sb.ToString());
+        }
+        else if (command == "showresult") { ui.ShowResult(true); ui.menuDim.SetActive(true); }
+        else if (command == "dim")
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("ui.menuDim=" + (ui.menuDim ? ui.menuDim.name + " active=" + ui.menuDim.activeSelf + " idx=" + ui.menuDim.transform.GetSiblingIndex() : "null"));
+            foreach (Transform t in ui.menuPanel.transform.parent) sb.AppendLine("  " + t.GetSiblingIndex() + " " + t.name + " active=" + t.gameObject.activeSelf);
+            foreach (var g in ui.resultPanel.GetComponentsInChildren<Graphic>(true).Concat(ui.menuPanel.GetComponentsInChildren<Graphic>(true).Take(3)).Concat(new[] { ui.menuDim.GetComponent<Graphic>() }))
+                sb.AppendLine("  G " + g.name + " ray=" + g.raycastTarget + " depth=" + g.depth + " cull=" + g.canvasRenderer.cull + " active=" + g.isActiveAndEnabled + " scale=" + g.transform.lossyScale + " pos=" + g.transform.position + " canvas=" + (g.canvas ? g.canvas.name : "null") + " groups=" + string.Join(",", g.GetComponentsInParent<CanvasGroup>(true).Select(c => c.name + ":" + c.blocksRaycasts + "/" + c.interactable)));
+            sb.AppendLine("menu=" + ui.menuPanel.activeSelf + " result=" + ui.resultPanel.activeSelf + " confirm=" + ui.confirmationPanel.activeSelf + " credits=" + (ui.creditsPanel && ui.creditsPanel.activeSelf) + " timeScale=" + Time.timeScale);
+            File.WriteAllText(folder + "/dim.txt", sb.ToString());
+        }
         else if (command == "damage") Object.FindFirstObjectByType<PlayerHealth>().TakeDamage(1);
         else if (command == "reward") ui.rewardButton.onClick.Invoke();
         else if (command == "interstitial") Ads.ShowInterstitialBetweenLevels(() => File.AppendAllText(folder + "/interstitial.txt", "continued at " + Time.realtimeSinceStartup + System.Environment.NewLine));

@@ -109,6 +109,10 @@ public static class Assignment14Style
         dim.transform.SetParent(safeArea, false);
         var dr = (RectTransform)dim.transform; dr.anchorMin = Vector2.zero; dr.anchorMax = Vector2.one; dr.offsetMin = new Vector2(-600, -600); dr.offsetMax = new Vector2(600, 600);
         var di = dim.GetComponent<Image>(); di.color = new Color(0.02f, 0.03f, 0.05f, 0.6f); di.raycastTarget = true;
+        // Move the dim out of the way first, then put it directly below the lowest panel.
+        // (Computing the index while the dim is still above would place it one slot too high on a re-run,
+        // covering the result panel and blocking its buttons.)
+        dim.transform.SetAsLastSibling();
         int first = new[] { ui.resultPanel, ui.menuPanel, ui.confirmationPanel, ui.creditsPanel }.Where(p => p != null).Min(p => p.transform.GetSiblingIndex());
         dim.transform.SetSiblingIndex(first);
         dim.SetActive(false);
