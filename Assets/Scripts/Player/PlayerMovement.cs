@@ -26,6 +26,7 @@ public class PlayerMovement : MonoBehaviour
     private bool jumpRequested;
     private bool isLanding;
     private float landingTimer;
+    private readonly ContactPoint2D[] contacts = new ContactPoint2D[8];
 
     void Awake()
     {
@@ -121,14 +122,24 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
+        float targetX = horizontalInput * moveSpeed;
+
+        // In the air, pushing into a wall presses the player against it and friction
+        // holds him there. Stop pushing into the wall so he slides down / falls normally.
+        if (!isGrounded && Mathf.Abs(horizontalInput) > 0.01f &&
+            IsTouchingWall(Mathf.Sign(horizontalInput)))
+        {
+            targetX = 0f;
+        }
+
 #if UNITY_6000_0_OR_NEWER
         rb.linearVelocity = new Vector2(
-            horizontalInput * moveSpeed,
+            targetX,
             rb.linearVelocity.y
         );
 #else
         rb.velocity = new Vector2(
-            horizontalInput * moveSpeed,
+            targetX,
             rb.velocity.y
         );
 #endif
@@ -151,6 +162,24 @@ public class PlayerMovement : MonoBehaviour
             jumpRequested = false;
             isGrounded = false;
         }
+    }
+
+    // True when a contact's surface faces against the move direction (a wall on that side).
+    bool IsTouchingWall(float direction)
+    {
+        int count = rb.GetContacts(contacts);
+
+        for (int i = 0; i < count; i++)
+        {
+            if ((contacts[i].collider != null && contacts[i].collider.isTrigger) ||
+                (contacts[i].otherCollider != null && contacts[i].otherCollider.isTrigger))
+                continue;
+
+            if (contacts[i].normal.x * direction < -0.7f)
+                return true;
+        }
+
+        return false;
     }
 
     void CheckGround()
