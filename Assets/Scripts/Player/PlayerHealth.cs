@@ -44,6 +44,17 @@ public class PlayerHealth : MonoBehaviour
         onHealthChanged?.Invoke(CurrentHealth);
     }
 
+    /// <summary>Restores health (rewarded ad bonus). Returns false when dead or already full.</summary>
+    public bool Heal(int amount)
+    {
+        if (IsDead || amount <= 0 || CurrentHealth >= maxHealth)
+            return false;
+
+        CurrentHealth = Mathf.Min(maxHealth, CurrentHealth + amount);
+        onHealthChanged?.Invoke(CurrentHealth);
+        return true;
+    }
+
     public void TakeDamage(int damage)
     {
         // Default: knock away from facing direction
@@ -66,15 +77,18 @@ public class PlayerHealth : MonoBehaviour
             return;
 
         CurrentHealth = Mathf.Max(0, CurrentHealth - damage);
+        GetComponent<HitFlash>()?.Play();
         onHealthChanged?.Invoke(CurrentHealth);
 
         if (CurrentHealth == 0)
         {
             IsDead = true;
+            AudioManager.Play(SoundEvent.Death);
             StartCoroutine(DeathRoutine(direction));
         }
         else
         {
+            AudioManager.Play(SoundEvent.Hit);
             StartCoroutine(HitRoutine(direction));
         }
     }
@@ -106,18 +120,36 @@ public class PlayerHealth : MonoBehaviour
         );
     }
 
-    private IEnumerator WaitForLanding()
+    // Ends when the player lands on the ground layer, OR comes to rest on something else
+    // (an enemy, a dead enemy, a barrel), OR after a safety timeout. Without the last two the
+    // player could stay in IsTakingHit forever after being blown onto an enemy and never move again.
+    private IEnumerator WaitForLanding(float maxSeconds = 1.5f)
     {
         bool hasLeftGround = false;
+        float elapsed = 0f;
+        int restingSteps = 0;
 
-        while (true)
+        while (elapsed < maxSeconds)
         {
             yield return new WaitForFixedUpdate();
+            elapsed += Time.fixedDeltaTime;
 
-            if (!IsGrounded())
+            bool grounded = IsGrounded();
+
+            if (!grounded)
                 hasLeftGround = true;
 
-            if (hasLeftGround && IsGrounded())
+            if (hasLeftGround && grounded)
+                break;
+
+#if UNITY_6000_0_OR_NEWER
+            float verticalSpeed = rb.linearVelocity.y;
+#else
+            float verticalSpeed = rb.velocity.y;
+#endif
+            // Standing still on a non-ground collider for a few physics steps counts as landed.
+            restingSteps = elapsed > 0.2f && Mathf.Abs(verticalSpeed) < 0.05f ? restingSteps + 1 : 0;
+            if (restingSteps >= 5)
                 break;
         }
     }

@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3415353671656629158}
   - component: {fileID: 8361944735067359055}
   - component: {fileID: 6698901812016540127}
+  - component: {fileID: 4335567200649336000}
   m_Layer: 0
   m_Name: 1
   m_TagString: Untagged
@@ -129,3 +130,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ExplosionEffect
   explosionClip: {fileID: 7400000, guid: 58819282216e69a488b3781ce761f42d, type: 2}
+--- !u!114 &4335567200649336000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3928491718330778855}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d69378f3bed61f45b9ec186d40f6021, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JuiceVisual

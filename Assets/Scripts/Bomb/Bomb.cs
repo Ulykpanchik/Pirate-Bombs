@@ -189,21 +189,23 @@ public void Extinguish()
             return;
 
         exploded = true;
+        AudioManager.Play(SoundEvent.Explosion);
         if (CameraShake.Instance != null)
 {
     CameraShake.Instance.Shake();
 }
 
         // Spawn explosion animation
-        if (explosionPrefab != null)
+        if (JuiceSettings.Enabled && explosionPrefab != null)
         {
-            Instantiate(
+            EffectPool.Spawn(
                 explosionPrefab,
                 transform.position + (Vector3)explosionOffset,
                 Quaternion.identity
             );
         }
 
+        bool impactfulHit = false;
         // Explosion damage
         Collider2D[] targets = Physics2D.OverlapCircleAll(
             transform.position,
@@ -226,10 +228,12 @@ foreach (Collider2D target in targets)
     if (player != null &&
         damagedPlayers.Add(player))
     {
+        int before = player.CurrentHealth;
         player.TakeDamage(
             damage,
             transform.position
         );
+        impactfulHit |= player.CurrentHealth < before;
     }
 
     // Damage enemies
@@ -239,10 +243,12 @@ foreach (Collider2D target in targets)
     if (enemy != null &&
         damagedEnemies.Add(enemy))
     {
+        int before = enemy.CurrentHealth;
         enemy.TakeDamage(
             damage,
             transform.position
         );
+        impactfulHit |= enemy.CurrentHealth < before;
     }
 }
 
@@ -258,6 +264,7 @@ foreach (Collider2D target in targets)
             }
         }
 
+        if (impactfulHit) HitStop.Request();
         Destroy(gameObject);
         ExplodeItems();
     }

@@ -36,3 +36,28 @@ The APK build command was executed, but Unity reported that Android Build Suppor
 The Editor-only demonstration recorder captures the running game and uses an isolated demo save. Captions identify the accelerated bomb-damage completion tests. It is excluded from builds. The recording is supporting evidence, not a claim of a full manual Android playthrough.
 
 Two pre-existing player animation calls were corrected to the actual controller state names Player_Ground and Player_Idle. No animation assets were redesigned.
+
+
+## Assignment 12 — draft for student review (2026-11-23)
+
+- Request: I asked the agent to integrate licensed sound effects, two music tracks, mixer snapshots and saved independent sliders into the existing game.
+- Agent correction: the first integration test compared Windows paths with forward slashes and failed its isolation assertion; the assertion was corrected to normalize separators. No gameplay workaround was used.
+- Implementation choice to review: existing version-1 saves migrate into version 2, and a separate MusicPause group keeps snapshot attenuation independent of the Music slider.
+- Implementation choice to review: warnings play at Attack entry, death plays on lethal damage, and bomb sounds cover the absent pickup mechanic; existing attack timing and balance are preserved.
+- Student review pending: confirm the sound choices and phone listening/device results personally; these lines are an AI-prepared draft, not claims that the student tested or changed the game.
+
+Layout correction during verification: the taller two-slider menu overflowed a short Editor Game view. A small MenuPanelFitter now scales menu/credits/confirmation panels inside the existing safe area, without changing gameplay controls or the CanvasScaler. Student review pending.
+
+## Assignment 13 — 2026-12-01
+- 2026-12-01: Implemented the requested juice pass in SampleScene's existing three-round architecture, as confirmed by the user; no new boss scene or level system was created.
+- 2026-12-01: Preserved explosion, running, jumping and landing sprite effects plus the existing shake, audio, controls and progression; added enemy-death particles as the fifth distinct event and deliberately excluded pickup, victory and extra hit particles.
+- 2026-12-01: The checkout had no custom flash graph or enemy-death effect, so added a URP Sprite Lit HitFlash graph, shared material/property-block flash and a bounded twelve-particle death burst.
+- 2026-12-01: Integrated juiceDisabled into the existing version-2 JSON data as an optional field (older saves default ON); hit-stop cancellation belongs to existing pause/result/reload paths to avoid stale time restoration.
+- 2026-12-01: The first headless run did not complete Play mode checks; continued verification in the regular Unity Editor. Device FPS and iPhone Profiler evidence remain physical-device tasks rather than invented results.
+
+## Assignment 14–15 — Release Sprint (DRAFT by the agent — rewrite in your own words)
+- 2026-12-10  Asked the agent to add AdMob (test IDs), ObjectPool, kz/ru/en and store assets to my game. The AdMob plugin is not imported yet, so ads go through an IAdProvider with a simulated TEST AD provider; AdMobAdProvider compiles only with PB_ADMOB.
+- 2026-12-10  Rewarded heart is given only in the user-earned-reward callback; closing the test ad early gives nothing. Interstitial only on Next/Replay, 180 s apart; banner only in menus.
+- 2026-12-10  Pooled the effects (explosion, dust, enemy death) instead of bombs: bombs can stay on the map extinguished, so pooling them would change gameplay.
+- 2026-12-10  Agent's first language buttons turned white and hid their text, and the banner covered the bottom of the menu. Fixed: orange highlight, MenuPanelFitter moves the menu above the banner.
+- 2026-12-10  Liberation Sans already in the project covers ә ғ қ ң ө ұ ү һ і, so no new font download was needed.

@@ -35,6 +35,11 @@ public class HeartUI : MonoBehaviour
             {
                 hearts[i].PlayDisappear();
             }
+            else if (hearts[i].IsGone)
+            {
+                // Rewarded ad heal: bring the heart back.
+                hearts[i].PlayIdle();
+            }
         }
     }
 
