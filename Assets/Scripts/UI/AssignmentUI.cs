@@ -19,6 +19,8 @@ public sealed class AssignmentUI : MonoBehaviour
     [Header("Release Sprint: ads + privacy")]
     public Button rewardButton;
     public Button privacyButton;
+    [Header("Style")]
+    public GameObject menuDim; // dark full-screen layer behind any open panel
     bool mainMenuShown, lastResultWon;
     string adMessage;
 
@@ -110,6 +112,9 @@ public sealed class AssignmentUI : MonoBehaviour
             var player = FindFirstObjectByType<PlayerHealth>();
             rewardButton.interactable = player != null && !player.IsDead && !session.Completed && !session.Failed;
         }
+        // Rows with a button hidden in the main menu: center the button that is left.
+        if (privacyButton != null && rewardButton != null) CenterIfAlone(privacyButton.transform, rewardButton.gameObject.activeSelf, 115f);
+        if (homeButton != null) CenterIfAlone(resetButton.transform, homeButton.gameObject.activeSelf, -115f);
         saveStatus.text = adMessage ?? Loc.T(LevelSession.Store.LastError == null ? "save.ok" : "save.fail");
         RefreshHUD();
     }
@@ -147,6 +152,19 @@ public sealed class AssignmentUI : MonoBehaviour
         nextButton.gameObject.SetActive(won && LevelSession.ActiveData.levelNumber < 3);
         Time.timeScale = 0f;
         Refresh();
+    }
+
+    static void CenterIfAlone(Transform t, bool partnerVisible, float pairedX)
+    {
+        var r = (RectTransform)t;
+        r.anchoredPosition = new Vector2(partnerVisible ? pairedX : 0f, r.anchoredPosition.y);
+    }
+
+    void LateUpdate()
+    {
+        if (menuDim == null) return;
+        bool open = menuPanel.activeSelf || resultPanel.activeSelf || confirmationPanel.activeSelf || (creditsPanel != null && creditsPanel.activeSelf);
+        if (menuDim.activeSelf != open) menuDim.SetActive(open);
     }
 
     string ResultMessage(bool won) =>

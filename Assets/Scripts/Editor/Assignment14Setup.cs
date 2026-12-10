@@ -40,6 +40,7 @@ public static class Assignment14Setup
             else if (command == "release") ConfigureRelease();
             else if (command == "refresh") AssetDatabase.Refresh();
             else if (command == "crop-shots") CropShots();
+            else if (command == "style") Assignment14Style.Apply();
             else if (EditorApplication.isPlaying) PlayCheck(command);
             File.WriteAllText("Library/Assignment14-command-result.txt", "OK " + command);
         }
@@ -54,6 +55,16 @@ public static class Assignment14Setup
         var ui = Object.FindFirstObjectByType<AssignmentUI>();
         if (command.StartsWith("lang:")) Loc.Set(command == "lang:kk" ? Language.Kk : command == "lang:ru" ? Language.Ru : Language.En);
         else if (command.StartsWith("capture:")) ScreenCapture.CaptureScreenshot(folder + "/" + command.Substring(8) + ".png");
+        else if (command.StartsWith("uishot:"))
+        {
+            // Works even when the Game view is not repainting: render the camera with the UI canvas attached to it.
+            var canvas = ui.GetComponent<Canvas>();
+            var mode = canvas.renderMode; var cam = canvas.worldCamera; float dist = canvas.planeDistance;
+            canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = Camera.main; canvas.planeDistance = 1f;
+            Canvas.ForceUpdateCanvases();
+            try { RenderCamera(folder + "/" + command.Substring(7) + ".png", Screen.width, Screen.height, Camera.main.transform.position, Camera.main.orthographicSize); }
+            finally { canvas.renderMode = mode; canvas.worldCamera = cam; canvas.planeDistance = dist; }
+        }
         else if (command == "damage") Object.FindFirstObjectByType<PlayerHealth>().TakeDamage(1);
         else if (command == "reward") ui.rewardButton.onClick.Invoke();
         else if (command == "interstitial") Ads.ShowInterstitialBetweenLevels(() => File.AppendAllText(folder + "/interstitial.txt", "continued at " + Time.realtimeSinceStartup + System.Environment.NewLine));
@@ -225,6 +236,7 @@ public static class Assignment14Setup
         EditorSceneManager.SaveScene(scene);
         AssetDatabase.SaveAssets();
         ConfigureRelease(log);
+        Assignment14Style.Apply(); // keep the styled layout when setup is re-run
         File.WriteAllText(Report, log.ToString());
         Debug.Log("Assignment 14-15 UI configured.\n" + log);
     }
