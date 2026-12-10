@@ -120,18 +120,36 @@ public class PlayerHealth : MonoBehaviour
         );
     }
 
-    private IEnumerator WaitForLanding()
+    // Ends when the player lands on the ground layer, OR comes to rest on something else
+    // (an enemy, a dead enemy, a barrel), OR after a safety timeout. Without the last two the
+    // player could stay in IsTakingHit forever after being blown onto an enemy and never move again.
+    private IEnumerator WaitForLanding(float maxSeconds = 1.5f)
     {
         bool hasLeftGround = false;
+        float elapsed = 0f;
+        int restingSteps = 0;
 
-        while (true)
+        while (elapsed < maxSeconds)
         {
             yield return new WaitForFixedUpdate();
+            elapsed += Time.fixedDeltaTime;
 
-            if (!IsGrounded())
+            bool grounded = IsGrounded();
+
+            if (!grounded)
                 hasLeftGround = true;
 
-            if (hasLeftGround && IsGrounded())
+            if (hasLeftGround && grounded)
+                break;
+
+#if UNITY_6000_0_OR_NEWER
+            float verticalSpeed = rb.linearVelocity.y;
+#else
+            float verticalSpeed = rb.velocity.y;
+#endif
+            // Standing still on a non-ground collider for a few physics steps counts as landed.
+            restingSteps = elapsed > 0.2f && Mathf.Abs(verticalSpeed) < 0.05f ? restingSteps + 1 : 0;
+            if (restingSteps >= 5)
                 break;
         }
     }
