@@ -7,6 +7,7 @@ public sealed class ProgressData
 {
     public int version;
     public bool juiceDisabled; // Optional v2 field: older saves default to effects ON.
+    public string language; // Optional v2 field: "en", "ru", "kk"; empty = follow the phone language.
     public string format;
     public int highestUnlockedLevel;
     public int currentLevel;
@@ -131,7 +132,9 @@ public sealed class ProgressStore
 
     public void Reset()
     {
+        string language = Data.language; // Reset clears progress, not the player's language.
         Data = Defaults();
+        Data.language = language;
         AudioListener.volume = Data.soundVolume;
         Save("reset confirmed");
     }
