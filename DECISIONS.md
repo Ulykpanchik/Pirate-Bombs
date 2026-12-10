@@ -54,3 +54,10 @@ Layout correction during verification: the taller two-slider menu overflowed a s
 - 2026-12-01: The checkout had no custom flash graph or enemy-death effect, so added a URP Sprite Lit HitFlash graph, shared material/property-block flash and a bounded twelve-particle death burst.
 - 2026-12-01: Integrated juiceDisabled into the existing version-2 JSON data as an optional field (older saves default ON); hit-stop cancellation belongs to existing pause/result/reload paths to avoid stale time restoration.
 - 2026-12-01: The first headless run did not complete Play mode checks; continued verification in the regular Unity Editor. Device FPS and iPhone Profiler evidence remain physical-device tasks rather than invented results.
+
+## Assignment 14–15 — Release Sprint (DRAFT by the agent — rewrite in your own words)
+- 2026-12-10  Asked the agent to add AdMob (test IDs), ObjectPool, kz/ru/en and store assets to my game. The AdMob plugin is not imported yet, so ads go through an IAdProvider with a simulated TEST AD provider; AdMobAdProvider compiles only with PB_ADMOB.
+- 2026-12-10  Rewarded heart is given only in the user-earned-reward callback; closing the test ad early gives nothing. Interstitial only on Next/Replay, 180 s apart; banner only in menus.
+- 2026-12-10  Pooled the effects (explosion, dust, enemy death) instead of bombs: bombs can stay on the map extinguished, so pooling them would change gameplay.
+- 2026-12-10  Agent's first language buttons turned white and hid their text, and the banner covered the bottom of the menu. Fixed: orange highlight, MenuPanelFitter moves the menu above the banner.
+- 2026-12-10  Liberation Sans already in the project covers ә ғ қ ң ө ұ ү һ і, so no new font download was needed.
